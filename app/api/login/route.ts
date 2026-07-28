@@ -18,8 +18,11 @@ export async function POST(request: Request) {
             .single();
 
         if (error || !user) {
-            // Fallback for initial admin if DB is empty (Safety net for migration)
-            if (username === 'admin' && password === 'metrica@2025') {
+            // Fallback for initial admin if DB is empty (Safety net for first setup).
+            // Only active when ADMIN_FALLBACK_PASSWORD is set. Server-side only.
+            const fallbackUser = process.env.ADMIN_FALLBACK_USER || 'admin';
+            const fallbackPassword = process.env.ADMIN_FALLBACK_PASSWORD;
+            if (fallbackPassword && username === fallbackUser && password === fallbackPassword) {
                 const cookieValue = JSON.stringify({ role: 'admin', loggedIn: true, name: 'Super Admin' });
                 (await cookies()).set('auth_token', cookieValue, {
                     httpOnly: true,
